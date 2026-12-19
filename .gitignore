@@ -16,3 +16,7 @@ env/
 # Operating System Files
 .DS_Store
 Thumbs.db
+.env
+.env.*
+!.env.example
+*.joblib

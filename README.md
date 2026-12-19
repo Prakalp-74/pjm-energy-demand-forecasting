@@ -1,168 +1,34 @@
-# PJM Energy Demand Forecasting
+# PJME electricity demand forecasting
 
-## Project Overview
+**How much does recent demand help predict the next hour?** On 29,055 test hours, a Random Forest using recent readings reduced mean absolute error by **68.8%** compared with repeating the last observed value.
 
-This project focuses on forecasting electricity demand using historical energy consumption data from the PJM Interconnection region. The goal of this project is to analyze demand patterns, create useful time-based features, and build a machine learning model that can predict future energy demand.
+[Open the evaluated notebook](pjme_hourly_forecasting.ipynb) · [Hourly data](data/PJME_hourly.csv) · [Evaluation notes](docs/evaluation.md)
 
-I built this project to practice the complete machine learning workflow, including data cleaning, exploratory data analysis, feature engineering, model training, evaluation, visualization, and model persistence.
+## Results on the final 20% of the timeline
 
----
+| Forecast | MAE (MW) | RMSE (MW) |
+| --- | ---: | ---: |
+| Random Forest with calendar and demand history | **334.37** | **459.23** |
+| Previous hour | 1,070.04 | 1,373.94 |
+| Same hour yesterday | 2,183.92 | 3,008.66 |
+| Random Forest with calendar only | 3,042.90 | 3,815.63 |
+| Same hour last week | 3,393.04 | 4,670.32 |
 
-## Dataset
+Lower is better. MAE measures the average size of a miss. RMSE gives more weight to large misses. The calendar-only model lost to the previous-hour forecast, so recent readings are important for this task.
 
-**Dataset:** PJM Hourly Energy Consumption Dataset
+## Reproduce the comparison
 
-The dataset contains hourly electricity demand records collected over multiple years.
+From the repository root in a fresh Python environment, run
 
-### Main Columns
-
-- Datetime
-- PJME_MW (Energy Demand in Megawatts)
-
----
-
-## Technologies Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Scikit-learn
-- Joblib
-- Jupyter Notebook
-
----
-
-## Project Workflow
-
-### 1. Data Cleaning
-
-- Checked missing values
-- Checked duplicate records
-- Converted Datetime column into datetime format
-- Sorted records chronologically
-
-### 2. Exploratory Data Analysis
-
-- Analyzed energy demand over time
-- Studied yearly patterns
-- Studied monthly patterns
-- Compared weekday and weekend demand
-
-### 3. Feature Engineering
-
-Created time-based features:
-
-- Hour
-- Day
-- Month
-- Year
-- Day of Week
-- Quarter
-- Weekend Flag
-
-Created lag features:
-
-- Previous hour demand (1-hour lag)
-- Previous 24-hour demand (24-hour lag)
-- Previous 7-day demand (168-hour lag)
-
-### 4. Train-Test Split
-
-Performed an 80-20 chronological split without shuffling to preserve the time-series nature of the dataset.
-
-### 5. Model Training
-
-- Trained a Random Forest Regressor
-- Generated predictions on the test dataset
-
-### 6. Model Evaluation
-
-Evaluation metrics used:
-
-- Mean Absolute Error (MAE)
-- Root Mean Squared Error (RMSE)
-
-#### Results
-
-| Metric | Value |
-|----------|----------|
-| MAE | 3346.34 |
-| RMSE | 4551.57 |
-
-### 7. Visualization
-
-Created:
-
-- Actual vs Predicted graph
-- Future Forecast graph
-
-### 8. Model Persistence
-
-Saved the trained Random Forest model using Joblib.
-
----
-
-## Project Structure
-
-```text
-project/
-│
-├── data/
-├── notebooks/
-├── images/
-│   ├── actual_vs_predicted.png
-│   └── future_forecast.png
-├── reports/
-│   └── model_evaluation_metrics.csv
-├── models/
-│   └── random_forest_model.joblib
-├── requirements.txt
-└── README.md
+```bash
+python -m pip install -r requirements.txt
+python -m jupyterlab pjme_hourly_forecasting.ipynb
 ```
 
----
+Restart the kernel and run all cells. The notebook prints the split dates, scores five methods and plots the week around the largest model error.
 
-## Results
+## Forecast boundary
 
-The Random Forest model was able to capture the overall trend in energy demand and produced reasonable forecasting performance on unseen data.
+The model stays fixed while new measurements arrive each hour. A full day of forecasts made at midnight would require a separate evaluation.
 
-- MAE: 3346.34
-- RMSE: 4551.57
-
----
-
-## Visualizations
-
-### Actual vs Predicted
-
-_Add screenshot here_
-
-### Future Forecast
-
-_Add screenshot here_
-
----
-
-## Future Improvements
-
-- Compare Random Forest with Prophet
-- Compare Random Forest with ARIMA
-- Perform hyperparameter tuning
-- Build a Streamlit dashboard
-- Deploy the model as a web application
-
----
-
-## What I Learned
-
-Through this project, I learned:
-
-- Time-series data preprocessing
-- Feature engineering using lag features
-- Training forecasting models
-- Evaluating regression models
-- Saving and loading machine learning models
-- Creating forecasting visualizations
-
-This project helped me understand how machine learning can be applied to real-world energy demand forecasting problems.
+The [original experiment](Untitled.ipynb) and [timestamp checks](pjm2.ipynb) are retained for reference. The table above comes from the evaluated notebook only.
