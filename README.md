@@ -27,6 +27,10 @@ python -m jupyterlab pjme_hourly_forecasting.ipynb
 
 Restart the kernel and run all cells. The notebook prints the split dates, scores five methods and plots the week around the largest model error.
 
+## Website and API
+
+Run the interactive website with `streamlit run streamlit_app.py`. Run the JSON API with `uvicorn api:app --reload`, then open `http://localhost:8000/docs`. Both use the evaluated notebook's training split and historical test observations. See [deployment instructions](docs/deployment.md) for hosting.
+
 ## Forecast boundary
 
 The model stays fixed while new measurements arrive each hour. A full day of forecasts made at midnight would require a separate evaluation.
