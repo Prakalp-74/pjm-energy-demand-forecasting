@@ -3,3 +3,6 @@ jupyterlab>=4,<5
 numpy>=1.26,<3
 scikit-learn>=1.4,<2
 matplotlib>=3.8,<4
+streamlit>=1.40,<2
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
